@@ -63,8 +63,7 @@ public class VynxClient {
 
     @SubscribeEvent
     public void onFov(EntityViewRenderEvent.FOVModifier e) {
-        if (zoomEnabled && keyZoom.isKeyDown()) e.fov = e.fov / 4f;
-    }
+       if (zoomEnabled && keyZoom.isKeyDown()) e.setFOV(e.getFOV() / 4f);
 
     @SubscribeEvent
     public void onMouse(MouseEvent e) {
