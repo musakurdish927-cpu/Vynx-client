@@ -14,7 +14,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: 2.14.1
-      - run: gradle setupCIWorkspace build
+      - name: Build
+        run: |
+          gradle setupCIWorkspace build > build.log 2>&1 || { grep -v -e 'Invalid cookie' -e '^Download' build.log | tail -60; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: VynxClient
