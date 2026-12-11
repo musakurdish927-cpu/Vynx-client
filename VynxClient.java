@@ -1,126 +1,148 @@
 package com.vynx.client;
 
-import java.io.IOException;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiIngameMenu;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
+import net.minecraftforge.client.event.GuiScreenEvent;
+import net.minecraftforge.client.event.MouseEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.Mod.EventHandler;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
+import org.lwjgl.input.Keyboard;
 
-public class VynxMenu extends GuiScreen {
-   private static final String[] NAMES = new String[]{
-      "FPS", "CPS", "Coords", "Keystrokes",
-      "Combo", "Reach", "Fullbright", "Zoom",
-      "Perf Mode", "Entity Cull", "Chunk Cull"
+@Mod(
+   modid = "vynxclient",
+   name = "Vynx Client",
+   version = "1.2",
+   acceptableRemoteVersions = "*",
+   acceptedMinecraftVersions = ""
+)
+public class VynxClient {
+   public static final String MODID = "vynxclient";
+   public static final String VERSION = "1.2";
+   public static final String OWNER_NAME = "V_vynx_V";
+   public static final String DEFAULT_TAGLINE = "Got 179 Frames on a Mid-end Phone!";
+   private static final int MENU_BUTTON_ID = 9100;
+
+   public static boolean showFps = true;
+   public static boolean showCps = true;
+   public static boolean showCoords = true;
+   public static boolean showKeys = true;
+   public static boolean showCombo = true;
+   public static boolean showReach = true;
+   public static boolean fullbright = false;
+   public static boolean zoomEnabled = true;
+   public static boolean perfMode = false;
+   public static boolean entityCulling = true;
+   public static boolean chunkCulling = true;
+
+   public static boolean showTagline = true;
+   public static String tagline = DEFAULT_TAGLINE;
+   public static int hudColorIndex = 0;
+   public static int comboTimeout = 5;
+
+   public static final int[] HUD_COLORS = new int[]{
+      16777215, 5636095, 5592575, 5635925, 16733695, 16777045
+   };
+   public static final String[] HUD_COLOR_NAMES = new String[]{
+      "White", "Cyan", "Blue", "Green", "Pink", "Yellow"
    };
 
-   private boolean get(int i) {
-      switch (i) {
-         case 0: return VynxClient.showFps;
-         case 1: return VynxClient.showCps;
-         case 2: return VynxClient.showCoords;
-         case 3: return VynxClient.showKeys;
-         case 4: return VynxClient.showCombo;
-         case 5: return VynxClient.showReach;
-         case 6: return VynxClient.fullbright;
-         case 7: return VynxClient.zoomEnabled;
-         case 8: return VynxClient.perfMode;
-         case 9: return VynxClient.entityCulling;
-         default: return VynxClient.chunkCulling;
+   public static KeyBinding keyMenu;
+   public static KeyBinding keyZoom;
+   private final Minecraft mc = Minecraft.getMinecraft();
+   private float savedGamma = -1.0F;
+
+   public static int hudColor() {
+      int i = hudColorIndex;
+      if (i < 0 || i >= HUD_COLORS.length) {
+         i = 0;
       }
+      return HUD_COLORS[i];
    }
 
-   private void toggle(int i) {
-      switch (i) {
-         case 0: VynxClient.showFps = !VynxClient.showFps; break;
-         case 1: VynxClient.showCps = !VynxClient.showCps; break;
-         case 2: VynxClient.showCoords = !VynxClient.showCoords; break;
-         case 3: VynxClient.showKeys = !VynxClient.showKeys; break;
-         case 4: VynxClient.showCombo = !VynxClient.showCombo; break;
-         case 5: VynxClient.showReach = !VynxClient.showReach; break;
-         case 6: VynxClient.fullbright = !VynxClient.fullbright; break;
-         case 7: VynxClient.zoomEnabled = !VynxClient.zoomEnabled; break;
-         case 8: VynxClient.perfMode = !VynxClient.perfMode; break;
-         case 9: VynxClient.entityCulling = !VynxClient.entityCulling; break;
-         default: VynxClient.chunkCulling = !VynxClient.chunkCulling; break;
-      }
+   public static boolean isOwner() {
+      Minecraft mc = Minecraft.getMinecraft();
+      return mc.getSession() != null && OWNER_NAME.equals(mc.getSession().getUsername());
    }
 
-   private String label(int i) {
-      return NAMES[i] + ": " + (this.get(i) ? "\u00a7aON" : "\u00a7cOFF");
+   @EventHandler
+   public void preInit(FMLPreInitializationEvent e) {
+      VynxConfig.init(e.getSuggestedConfigurationFile());
    }
 
-   @Override
-   public void initGui() {
-      this.buttonList.clear();
-      int top = 34;
+   @EventHandler
+   public void init(FMLInitializationEvent e) {
+      keyMenu = new KeyBinding("Open Vynx Menu", Keyboard.KEY_RSHIFT, "Vynx Client");
+      keyZoom = new KeyBinding("Zoom", Keyboard.KEY_C, "Vynx Client");
+      ClientRegistry.registerKeyBinding(keyMenu);
+      ClientRegistry.registerKeyBinding(keyZoom);
 
-      for (int i = 0; i < NAMES.length; ++i) {
-         int x = this.width / 2 - 154 + (i % 2) * 158;
-         int y = top + (i / 2) * 22;
-         this.buttonList.add(new GuiButton(i, x, y, 150, 20, this.label(i)));
-      }
-
-      int rows = (NAMES.length + 1) / 2;
-      int rowY = top + rows * 22 + 4;
-      boolean owner = VynxClient.isOwner();
-      GuiButton ownerBtn = new GuiButton(101, this.width / 2 - 154, rowY, 150, 20, owner ? "Owner Panel" : "Owner Panel (locked)");
-      ownerBtn.enabled = owner;
-      this.buttonList.add(ownerBtn);
-      this.buttonList.add(new GuiButton(100, this.width / 2 + 4, rowY, 150, 20, "Done"));
+      MinecraftForge.EVENT_BUS.register(this);
+      MinecraftForge.EVENT_BUS.register(new HudRenderer());
+      MinecraftForge.EVENT_BUS.register(new Performance());
+      MinecraftForge.EVENT_BUS.register(new CombatTracker());
    }
 
-   @Override
-   protected void actionPerformed(GuiButton b) throws IOException {
-      if (b.id == 100) {
-         this.mc.displayGuiScreen((GuiScreen) null);
-      } else if (b.id == 101) {
-         if (VynxClient.isOwner()) {
-            this.mc.displayGuiScreen(new VynxOwnerMenu(this));
+   @SubscribeEvent
+   public void onTick(TickEvent.ClientTickEvent e) {
+      if (e.phase == Phase.END && this.mc.thePlayer != null) {
+         if (keyMenu.isPressed()) {
+            this.mc.displayGuiScreen(new VynxMenu());
          }
-      } else {
-         this.toggle(b.id);
-         b.displayString = this.label(b.id);
-      }
-   }
 
-   @Override
-   public void onGuiClosed() {
-      VynxConfig.save();
-   }
+         Performance.update();
 
-   @Override
-   public void drawScreen(int mx, int my, float pt) {
-      this.drawDefaultBackground();
-      String title = "\u00a7l\u00a7bVynx Client 1.2";
-      String credit = "\u00a7r\u00a77Made By Flonker";
-      String tag = VynxClient.showTagline && VynxClient.tagline.length() > 0 ? "\u00a7o\u00a73" + VynxClient.tagline : "";
-
-      int gap = 8;
-      int tw = this.fontRendererObj.getStringWidth(title);
-      int cw = this.fontRendererObj.getStringWidth(credit);
-      int gw = tag.length() > 0 ? this.fontRendererObj.getStringWidth(tag) : 0;
-      int line1 = tw + gap + cw;
-      int total = line1 + (gw > 0 ? gap + gw : 0);
-
-      if (total <= this.width - 10) {
-         int x = (this.width - total) / 2;
-         this.drawString(this.fontRendererObj, title, x, 8, 16777215);
-         this.drawString(this.fontRendererObj, credit, x + tw + gap, 8, 16777215);
-         if (gw > 0) {
-            this.drawString(this.fontRendererObj, tag, x + line1 + gap, 8, 16777215);
-         }
-      } else {
-         int x = (this.width - line1) / 2;
-         this.drawString(this.fontRendererObj, title, x, 4, 16777215);
-         this.drawString(this.fontRendererObj, credit, x + tw + gap, 4, 16777215);
-         if (gw > 0) {
-            this.drawCenteredString(this.fontRendererObj, tag, this.width / 2, 16, 16777215);
+         if (fullbright) {
+            if (this.savedGamma < 0.0F) {
+               this.savedGamma = this.mc.gameSettings.gammaSetting;
+            }
+            this.mc.gameSettings.gammaSetting = 100.0F;
+         } else if (this.savedGamma >= 0.0F) {
+            this.mc.gameSettings.gammaSetting = this.savedGamma;
+            this.savedGamma = -1.0F;
          }
       }
-
-      super.drawScreen(mx, my, pt);
    }
 
-   @Override
-   public boolean doesGuiPauseGame() {
-      return false;
+   @SubscribeEvent
+   public void onFov(EntityViewRenderEvent.FOVModifier e) {
+      if (zoomEnabled && keyZoom.isKeyDown()) {
+         e.setFOV(e.getFOV() / 4.0F);
+      }
+   }
+
+   @SubscribeEvent
+   public void onMouse(MouseEvent e) {
+      if (e.buttonstate) {
+         if (e.button == 0) {
+            HudRenderer.leftClicks.add(System.currentTimeMillis());
+         }
+         if (e.button == 1) {
+            HudRenderer.rightClicks.add(System.currentTimeMillis());
+         }
+      }
+   }
+
+   @SubscribeEvent
+   public void onPauseInit(GuiScreenEvent.InitGuiEvent.Post e) {
+      if (e.gui instanceof GuiIngameMenu) {
+         e.buttonList.add(new GuiButton(MENU_BUTTON_ID, 4, 4, 70, 20, "Vynx 1.2"));
+      }
+   }
+
+   @SubscribeEvent
+   public void onPauseClick(GuiScreenEvent.ActionPerformedEvent.Post e) {
+      if (e.gui instanceof GuiIngameMenu && e.button.id == MENU_BUTTON_ID) {
+         this.mc.displayGuiScreen(new VynxMenu());
+      }
    }
 }
