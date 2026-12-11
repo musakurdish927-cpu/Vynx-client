@@ -12,6 +12,7 @@ import org.lwjgl.input.Mouse;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class HudRenderer {
     public static final List<Long> leftClicks = new ArrayList<Long>();
@@ -32,26 +33,42 @@ public class HudRenderer {
         if (mc.thePlayer == null || mc.gameSettings.showDebugInfo) return;
 
         FontRenderer fr = mc.fontRendererObj;
+        ScaledResolution sr = new ScaledResolution(mc);
         int y = 4;
-        int color = 0xFFFFFF;
+        int color = VynxClient.hudColor();
 
-        if (VynxClient.showFps) fr.drawStringWithShadow("FPS: " + Minecraft.getDebugFPS(), 4, y, color);
-        if (VynxClient.showFps) y += 11;
-
+        if (VynxClient.showFps) {
+            fr.drawStringWithShadow("FPS: " + Minecraft.getDebugFPS(), 4, y, color);
+            y += 11;
+        }
         if (VynxClient.showCps) {
             fr.drawStringWithShadow("CPS: " + cps(leftClicks) + " | " + cps(rightClicks), 4, y, color);
             y += 11;
         }
         if (VynxClient.showCoords) {
-            fr.drawStringWithShadow(String.format("XYZ: %.1f / %.1f / %.1f",
+            fr.drawStringWithShadow(String.format(Locale.US, "XYZ: %.1f / %.1f / %.1f",
                     mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ), 4, y, color);
         }
 
-        if (VynxClient.showKeys) drawKeystrokes(mc, fr);
+        drawCombat(fr, sr, color);
+        if (VynxClient.showKeys) drawKeystrokes(mc, fr, sr);
     }
 
-    private void drawKeystrokes(Minecraft mc, FontRenderer fr) {
-        ScaledResolution sr = new ScaledResolution(mc);
+    // "Combo: N" and "Reach: X.XX" sit side by side above the hotbar
+    private void drawCombat(FontRenderer fr, ScaledResolution sr, int color) {
+        int cx = sr.getScaledWidth() / 2;
+        int y = sr.getScaledHeight() - 62;
+        if (VynxClient.showCombo) {
+            String s = "Combo: " + CombatTracker.combo;
+            fr.drawStringWithShadow(s, cx - 8 - fr.getStringWidth(s), y, color);
+        }
+        if (VynxClient.showReach) {
+            String s = "Reach: " + String.format(Locale.US, "%.2f", CombatTracker.reach);
+            fr.drawStringWithShadow(s, cx + 8, y, color);
+        }
+    }
+
+    private void drawKeystrokes(Minecraft mc, FontRenderer fr, ScaledResolution sr) {
         GameSettings gs = mc.gameSettings;
         int size = 20, gap = 2;
         int baseX = 6;

@@ -11,25 +11,54 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
 
-@Mod(modid = VynxClient.MODID, name = "Vynx Client", version = "1.0",
+@Mod(modid = VynxClient.MODID, name = "Vynx Client", version = "1.1",
         acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.8.9]")
 public class VynxClient {
     public static final String MODID = "vynxclient";
+    public static final String OWNER_NAME = "V_vynx_V";
+    public static final String DEFAULT_TAGLINE = "Got 179 Frames on a Mid-end Phone!";
     private static final int MENU_BUTTON_ID = 9100;
 
-    // Module toggles (changed from the menu)
-    public static boolean showFps = true, showCps = true, showCoords = true,
-            showKeys = true, fullbright = false, zoomEnabled = true,
+    // Module toggles (saved to config/vynxclient.cfg)
+    public static boolean showFps = true, showCps = true, showCoords = true, showKeys = true,
+            showCombo = true, showReach = true, fullbright = false, zoomEnabled = true,
             perfMode = false, entityCulling = false;
+
+    // Owner-panel settings (also saved)
+    public static boolean showTagline = true;
+    public static String tagline = DEFAULT_TAGLINE;
+    public static int hudColorIndex = 0;
+    public static int comboTimeout = 5; // seconds, 0 = never reset by time
+
+    public static final int[] HUD_COLORS = {0xFFFFFF, 0x55FFFF, 0x5555FF, 0x55FF55, 0xFF55FF, 0xFFFF55};
+    public static final String[] HUD_COLOR_NAMES = {"White", "Cyan", "Blue", "Green", "Pink", "Yellow"};
+
+    public static int hudColor() {
+        int i = hudColorIndex;
+        if (i < 0 || i >= HUD_COLORS.length) i = 0;
+        return HUD_COLORS[i];
+    }
+
+    /** Client-side check only: it matches the logged-in username. */
+    public static boolean isOwner() {
+        Minecraft mc = Minecraft.getMinecraft();
+        return mc.getSession() != null && OWNER_NAME.equals(mc.getSession().getUsername());
+    }
 
     public static KeyBinding keyMenu, keyZoom;
 
     private final Minecraft mc = Minecraft.getMinecraft();
     private float savedGamma = -1f;
+
+    @Mod.EventHandler
+    public void preInit(FMLPreInitializationEvent e) {
+        VynxConfig.init(e.getSuggestedConfigurationFile());
+    }
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent e) {
@@ -41,6 +70,7 @@ public class VynxClient {
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(new HudRenderer());
         MinecraftForge.EVENT_BUS.register(new Performance());
+        MinecraftForge.EVENT_BUS.register(new CombatTracker());
     }
 
     @SubscribeEvent
@@ -51,7 +81,6 @@ public class VynxClient {
 
         Performance.update();
 
-        // Fullbright: remember the player's gamma, restore when turned off
         if (fullbright) {
             if (savedGamma < 0) savedGamma = mc.gameSettings.gammaSetting;
             mc.gameSettings.gammaSetting = 100f;
@@ -63,7 +92,8 @@ public class VynxClient {
 
     @SubscribeEvent
     public void onFov(EntityViewRenderEvent.FOVModifier e) {
-       if (zoomEnabled && keyZoom.isKeyDown()) e.setFOV(e.getFOV() / 4f);
+        if (zoomEnabled && keyZoom.isKeyDown()) e.setFOV(e.getFOV() / 4f);
+    }
 
     @SubscribeEvent
     public void onMouse(MouseEvent e) {
@@ -72,7 +102,6 @@ public class VynxClient {
         if (e.button == 1) HudRenderer.rightClicks.add(System.currentTimeMillis());
     }
 
-    // Touch-friendly: a "Vynx" button on the pause menu opens the settings (no keyboard needed)
     @SubscribeEvent
     public void onPauseInit(GuiScreenEvent.InitGuiEvent.Post e) {
         if (e.gui instanceof GuiIngameMenu) {
