@@ -21,7 +21,6 @@ public class VynxClient {
     public static final String MODID = "vynxclient";
     private static final int MENU_BUTTON_ID = 9100;
 
-    // Module toggles (changed from the menu)
     public static boolean showFps = true, showCps = true, showCoords = true,
             showKeys = true, fullbright = false, zoomEnabled = true,
             perfMode = false, entityCulling = false;
@@ -51,7 +50,6 @@ public class VynxClient {
 
         Performance.update();
 
-        // Fullbright: remember the player's gamma, restore when turned off
         if (fullbright) {
             if (savedGamma < 0) savedGamma = mc.gameSettings.gammaSetting;
             mc.gameSettings.gammaSetting = 100f;
@@ -63,7 +61,8 @@ public class VynxClient {
 
     @SubscribeEvent
     public void onFov(EntityViewRenderEvent.FOVModifier e) {
-       if (zoomEnabled && keyZoom.isKeyDown()) e.setFOV(e.getFOV() / 4f);
+        if (zoomEnabled && keyZoom.isKeyDown()) e.setFOV(e.getFOV() / 4f);
+    }
 
     @SubscribeEvent
     public void onMouse(MouseEvent e) {
@@ -72,7 +71,6 @@ public class VynxClient {
         if (e.button == 1) HudRenderer.rightClicks.add(System.currentTimeMillis());
     }
 
-    // Touch-friendly: a "Vynx" button on the pause menu opens the settings (no keyboard needed)
     @SubscribeEvent
     public void onPauseInit(GuiScreenEvent.InitGuiEvent.Post e) {
         if (e.gui instanceof GuiIngameMenu) {
