@@ -1,114 +1,71 @@
 package com.vynx.client;
 
-import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiScreen;
+import java.io.File;
+import net.minecraftforge.common.config.Configuration;
 
-import java.io.IOException;
+public class VynxConfig {
+   private static Configuration cfg;
 
-public class VynxMenu extends GuiScreen {
-    private static final String[] NAMES = {
-            "FPS", "CPS", "Coords", "Keystrokes",
-            "Combo", "Reach", "Fullbright", "Zoom",
-            "Perf Mode", "Entity Cull"};
+   public static void init(File file) {
+      cfg = new Configuration(file);
+      load();
+   }
 
-    private boolean get(int i) {
-        switch (i) {
-            case 0: return VynxClient.showFps;
-            case 1: return VynxClient.showCps;
-            case 2: return VynxClient.showCoords;
-            case 3: return VynxClient.showKeys;
-            case 4: return VynxClient.showCombo;
-            case 5: return VynxClient.showReach;
-            case 6: return VynxClient.fullbright;
-            case 7: return VynxClient.zoomEnabled;
-            case 8: return VynxClient.perfMode;
-            default: return VynxClient.entityCulling;
-        }
-    }
+   private static boolean b(String key, boolean def) {
+      return cfg.get("modules", key, def).getBoolean();
+   }
 
-    private void toggle(int i) {
-        switch (i) {
-            case 0: VynxClient.showFps = !VynxClient.showFps; break;
-            case 1: VynxClient.showCps = !VynxClient.showCps; break;
-            case 2: VynxClient.showCoords = !VynxClient.showCoords; break;
-            case 3: VynxClient.showKeys = !VynxClient.showKeys; break;
-            case 4: VynxClient.showCombo = !VynxClient.showCombo; break;
-            case 5: VynxClient.showReach = !VynxClient.showReach; break;
-            case 6: VynxClient.fullbright = !VynxClient.fullbright; break;
-            case 7: VynxClient.zoomEnabled = !VynxClient.zoomEnabled; break;
-            case 8: VynxClient.perfMode = !VynxClient.perfMode; break;
-            default: VynxClient.entityCulling = !VynxClient.entityCulling;
-        }
-    }
+   private static void setB(String key, boolean def, boolean value) {
+      cfg.get("modules", key, def).set(value);
+   }
 
-    private String label(int i) {
-        return NAMES[i] + ": " + (get(i) ? "\u00a7aON" : "\u00a7cOFF");
-    }
+   public static void load() {
+      if (cfg != null) {
+         cfg.load();
+         VynxClient.showFps = b("showFps", true);
+         VynxClient.showCps = b("showCps", true);
+         VynxClient.showCoords = b("showCoords", true);
+         VynxClient.showKeys = b("showKeys", true);
+         VynxClient.showCombo = b("showCombo", true);
+         VynxClient.showReach = b("showReach", true);
+         VynxClient.fullbright = b("fullbright", false);
+         VynxClient.zoomEnabled = b("zoomEnabled", true);
+         VynxClient.perfMode = b("perfMode", false);
+         VynxClient.entityCulling = b("entityCulling", true);
+         VynxClient.chunkCulling = b("chunkCulling", true);
 
-    @Override
-    public void initGui() {
-        buttonList.clear();
-        int top = 34;
-        for (int i = 0; i < NAMES.length; i++) {
-            int x = width / 2 - 154 + (i % 2) * 158;
-            int y = top + (i / 2) * 22;
-            buttonList.add(new GuiButton(i, x, y, 150, 20, label(i)));
-        }
-        int rowY = top + (NAMES.length / 2) * 22 + 4;
-        boolean owner = VynxClient.isOwner();
-        GuiButton ownerBtn = new GuiButton(101, width / 2 - 154, rowY, 150, 20,
-                owner ? "Owner Panel" : "Owner Panel (locked)");
-        ownerBtn.enabled = owner;
-        buttonList.add(ownerBtn);
-        buttonList.add(new GuiButton(100, width / 2 + 4, rowY, 150, 20, "Done"));
-    }
+         VynxClient.showTagline = cfg.get("owner", "showTagline", true).getBoolean();
+         VynxClient.tagline = cfg.get("owner", "tagline", VynxClient.DEFAULT_TAGLINE).getString();
+         int color = cfg.get("owner", "hudColor", 0).getInt();
+         VynxClient.hudColorIndex = color >= 0 && color < VynxClient.HUD_COLORS.length ? color : 0;
+         VynxClient.comboTimeout = Math.max(0, cfg.get("owner", "comboTimeoutSeconds", 5).getInt());
 
-    @Override
-    protected void actionPerformed(GuiButton b) throws IOException {
-        if (b.id == 100) { mc.displayGuiScreen(null); return; }
-        if (b.id == 101) {
-            if (VynxClient.isOwner()) mc.displayGuiScreen(new VynxOwnerMenu(this));
-            return;
-        }
-        toggle(b.id);
-        b.displayString = label(b.id);
-    }
+         if (cfg.hasChanged()) {
+            cfg.save();
+         }
+      }
+   }
 
-    @Override
-    public void onGuiClosed() {
-        VynxConfig.save();
-    }
+   public static void save() {
+      if (cfg != null) {
+         setB("showFps", true, VynxClient.showFps);
+         setB("showCps", true, VynxClient.showCps);
+         setB("showCoords", true, VynxClient.showCoords);
+         setB("showKeys", true, VynxClient.showKeys);
+         setB("showCombo", true, VynxClient.showCombo);
+         setB("showReach", true, VynxClient.showReach);
+         setB("fullbright", false, VynxClient.fullbright);
+         setB("zoomEnabled", true, VynxClient.zoomEnabled);
+         setB("perfMode", false, VynxClient.perfMode);
+         setB("entityCulling", true, VynxClient.entityCulling);
+         setB("chunkCulling", true, VynxClient.chunkCulling);
 
-    @Override
-    public void drawScreen(int mx, int my, float pt) {
-        drawDefaultBackground();
-
-        String title = "\u00a7l\u00a7bVynx Client";
-        String credit = "\u00a7r\u00a77Made By Flonker";
-        String tag = (VynxClient.showTagline && VynxClient.tagline.length() > 0)
-                ? "\u00a7o\u00a73" + VynxClient.tagline : "";
-
-        int gap = 8;
-        int tw = fontRendererObj.getStringWidth(title);
-        int cw = fontRendererObj.getStringWidth(credit);
-        int gw = tag.length() > 0 ? fontRendererObj.getStringWidth(tag) : 0;
-        int line1 = tw + gap + cw;
-        int total = line1 + (gw > 0 ? gap + gw : 0);
-
-        if (total <= width - 10) {
-            int x = (width - total) / 2;
-            drawString(fontRendererObj, title, x, 8, 0xFFFFFF);
-            drawString(fontRendererObj, credit, x + tw + gap, 8, 0xFFFFFF);
-            if (gw > 0) drawString(fontRendererObj, tag, x + line1 + gap, 8, 0xFFFFFF);
-        } else {
-            int x = (width - line1) / 2;
-            drawString(fontRendererObj, title, x, 4, 0xFFFFFF);
-            drawString(fontRendererObj, credit, x + tw + gap, 4, 0xFFFFFF);
-            if (gw > 0) drawCenteredString(fontRendererObj, tag, width / 2, 16, 0xFFFFFF);
-        }
-        super.drawScreen(mx, my, pt);
-    }
-
-    @Override
-    public boolean doesGuiPauseGame() { return false; }
+         cfg.get("owner", "showTagline", true).set(VynxClient.showTagline);
+         cfg.get("owner", "tagline", VynxClient.DEFAULT_TAGLINE).set(VynxClient.tagline);
+         cfg.get("owner", "hudColor", 0).set(VynxClient.hudColorIndex);
+         cfg.get("owner", "comboTimeoutSeconds", 5).set(VynxClient.comboTimeout);
+         cfg.save();
+      }
+   }
 }
+
