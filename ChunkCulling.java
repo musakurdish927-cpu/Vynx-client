@@ -40,7 +40,7 @@ public class ChunkCulling {
     private static World lastWorld;
     private static boolean ready;
     private static int minGround = Integer.MAX_VALUE;
-    private static int roll, tickCount;
+    private static int roll, tickCount, gate;
     private static boolean frameDone;
     private static Field helperField;
 
@@ -74,6 +74,8 @@ public class ChunkCulling {
             activeY0 = OFF;
             return;
         }
+        // the chunk survey is cheap-ish but allocates, so only run it twice a second
+        if (++gate % 10 != 1) return;
         try {
             scan();
         } catch (Throwable t) {
@@ -93,7 +95,7 @@ public class ChunkCulling {
         int pcx = MathHelper.floor_double(mc.thePlayer.posX) >> 4;
         int pcz = MathHelper.floor_double(mc.thePlayer.posZ) >> 4;
         int w = r * 2 + 1;
-        int budget = 96;
+        int budget = 128;
         boolean pending = false;
 
         for (int dx = -r; dx <= r; dx++) {
@@ -119,7 +121,7 @@ public class ChunkCulling {
         }
 
         // slowly re-measure chunks so edited terrain is picked up
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 16; i++) {
             roll = (roll + 1) % (w * w);
             int cx = pcx - r + roll % w;
             int cz = pcz - r + roll / w;
@@ -128,7 +130,7 @@ public class ChunkCulling {
             if (c != null) ground.put(k, scanChunk(c));
         }
 
-        if (++tickCount % 100 == 0) {
+        if (++tickCount % 20 == 0) {
             Iterator<Map.Entry<Long, Chunk>> it = seen.entrySet().iterator();
             while (it.hasNext()) {
                 long k = it.next().getKey();

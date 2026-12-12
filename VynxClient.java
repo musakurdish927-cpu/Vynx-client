@@ -20,7 +20,7 @@ import org.lwjgl.input.Keyboard;
         clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class VynxClient {
     public static final String MODID = "vynxclient";
-    public static final String VERSION = "1.2";
+    public static final String VERSION = "1.2.1";
     public static final String CREDIT = "Made By Flonker";
 
     public static KeyBinding keyMenu, keyZoom, keyFullbright;

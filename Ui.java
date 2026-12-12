@@ -55,7 +55,7 @@ public class Ui {
         float a = ((color >>> 24) & 255) / 255f;
         if (a <= 0f || w <= 0f || h <= 0f) return;
         r = Math.max(0f, Math.min(r, Math.min(w, h) / 2f));
-        int seg = r < 0.5f ? 0 : 6;
+        int seg = r < 0.5f ? 0 : 3;
 
         // perimeter points, built clockwise then emitted in reverse (counter-clockwise like vanilla quads)
         float[][] corners = {
