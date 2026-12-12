@@ -375,19 +375,19 @@ public class MenuScreen extends GuiScreen {
         float rd;
         if (level == 0) {
             gs.fancyGraphics = false;
-            gs.particles = 2;
+            gs.particleSetting = 2;
             gs.entityShadows = false;
             gs.ambientOcclusion = 0;
             rd = 6f;
         } else if (level == 1) {
             gs.fancyGraphics = false;
-            gs.particles = 1;
+            gs.particleSetting = 1;
             gs.entityShadows = false;
             gs.ambientOcclusion = 1;
             rd = 10f;
         } else {
             gs.fancyGraphics = true;
-            gs.particles = 0;
+            gs.particleSetting = 0;
             gs.entityShadows = true;
             gs.ambientOcclusion = 2;
             rd = 12f;
