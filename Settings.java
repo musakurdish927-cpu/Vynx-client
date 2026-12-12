@@ -36,6 +36,9 @@ public class Settings {
     public static int starDensity = 90;
 
     // ---- Performance ----
+    public static int cullMode = 0;                // 0 = Depth, 1 = Smart
+    public static boolean smartMobs = true, cullArmorStands = true, cullSigns = true, cullChests = true;
+    public static int smartDistance = 32;
     public static boolean chunkCulling = true;
     public static int cullDepth = 32;
     public static boolean entityCulling = true;
@@ -121,6 +124,12 @@ public class Settings {
         menuStars = b("menuStars", menuStars, l);
         starDensity = i("starDensity", starDensity, l);
 
+        cullMode = i("cullMode", cullMode, l);
+        smartMobs = b("smartMobs", smartMobs, l);
+        cullArmorStands = b("cullArmorStands", cullArmorStands, l);
+        cullSigns = b("cullSigns", cullSigns, l);
+        cullChests = b("cullChests", cullChests, l);
+        smartDistance = i("smartDistance", smartDistance, l);
         chunkCulling = b("chunkCulling", chunkCulling, l);
         cullDepth = i("cullDepth", cullDepth, l);
         entityCulling = b("entityCulling", entityCulling, l);
@@ -151,6 +160,8 @@ public class Settings {
         zoomSpeed = cl(zoomSpeed, 0.1f, 1f);
         starDensity = ci(starDensity, 20, 200);
         cullDepth = ci(cullDepth, 16, 64);
+        cullMode = ci(cullMode, 0, 1);
+        smartDistance = ci(smartDistance, 8, 64);
         entityCullDistance = ci(entityCullDistance, 16, 128);
     }
 
@@ -165,6 +176,7 @@ public class Settings {
         zoomEnabled = true; smoothZoom = true; zoomScroll = true; zoomCinematic = true;
         zoomFactor = 4f; zoomSpeed = 0.35f; toggleSprint = false;
         menuStars = true; starDensity = 90;
+        cullMode = 0; smartMobs = true; cullArmorStands = true; cullSigns = true; cullChests = true; smartDistance = 32;
         chunkCulling = true; cullDepth = 32; entityCulling = true; entityCullDistance = 48;
     }
 }

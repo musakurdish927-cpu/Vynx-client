@@ -208,7 +208,8 @@ public class ChunkCulling {
         Entity view = mc.getRenderViewEntity();
         if (view == null) return;
 
-        int y0 = minGround - Settings.cullDepth;
+        int depth = Settings.cullMode == 1 ? Math.max(16, Settings.cullDepth - 8) : Settings.cullDepth;
+        int y0 = minGround - depth;
         if (y0 <= 1) return; // nothing worth culling (flat/low worlds)
         double fy = view.lastTickPosY + (view.posY - view.lastTickPosY) * partial;
         if (fy < y0 + 12) return;

@@ -316,6 +316,13 @@ public class MenuScreen extends GuiScreen {
 
         // ---- Performance ----
         List<Row> perf = new ArrayList<Row>();
+        perf.add(new HeaderRow("Culling type"));
+        perf.add(new CycleRow("Mode", new String[]{"Depth", "Smart"}, () -> Settings.cullMode, v -> {
+            Settings.cullMode = v;
+            ChunkCulling.reset();
+            if (mc.renderGlobal != null) mc.renderGlobal.setDisplayListEntitiesDirty();
+        }));
+        perf.add(new InfoRow("Depth: skips chunks buried far underground and far-away mobs. Smart: the same (slightly tighter), plus hides mobs, armor stands, signs and chests you can't see."));
         perf.add(new HeaderRow("Chunk Culling"));
         perf.add(toggle("Chunk Culling", () -> Settings.chunkCulling, v -> {
             Settings.chunkCulling = v;
@@ -323,7 +330,14 @@ public class MenuScreen extends GuiScreen {
             if (mc.renderGlobal != null) mc.renderGlobal.setDisplayListEntitiesDirty();
         }));
         perf.add(new SliderRow("Cull depth", 16, 64, 4, "%.0f", () -> Settings.cullDepth, v -> Settings.cullDepth = (int) v));
-        perf.add(new InfoRow("Skips chunks buried far below the ground while you are on the surface. Lower depth = faster, higher = safer."));
+        perf.add(new InfoRow("Lower depth = faster, higher = safer."));
+        perf.add(new HeaderRow("Smart culling"));
+        perf.add(toggle("Mobs behind walls", () -> Settings.smartMobs, v -> Settings.smartMobs = v));
+        perf.add(toggle("Armor stands", () -> Settings.cullArmorStands, v -> Settings.cullArmorStands = v));
+        perf.add(toggle("Signs", () -> Settings.cullSigns, v -> Settings.cullSigns = v));
+        perf.add(toggle("Chests", () -> Settings.cullChests, v -> Settings.cullChests = v));
+        perf.add(new SliderRow("Hide beyond", 8, 64, 4, "%.0f", () -> Settings.smartDistance, v -> Settings.smartDistance = (int) v));
+        perf.add(new InfoRow("Smart options only work when Mode is Smart. Armor stands, signs and chests are also hidden past the distance above."));
         perf.add(new HeaderRow("Entities"));
         perf.add(toggle("Entity culling", () -> Settings.entityCulling, v -> Settings.entityCulling = v));
         perf.add(new SliderRow("Max distance", 16, 128, 8, "%.0f", () -> Settings.entityCullDistance, v -> Settings.entityCullDistance = (int) v));

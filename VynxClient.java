@@ -20,7 +20,7 @@ import org.lwjgl.input.Keyboard;
         clientSideOnly = true, acceptedMinecraftVersions = "[1.8.9]")
 public class VynxClient {
     public static final String MODID = "vynxclient";
-    public static final String VERSION = "1.2.1";
+    public static final String VERSION = "1.3";
     public static final String CREDIT = "Made By Flonker";
 
     public static KeyBinding keyMenu, keyZoom, keyFullbright;
@@ -45,6 +45,7 @@ public class VynxClient {
         MinecraftForge.EVENT_BUS.register(new Features());
         MinecraftForge.EVENT_BUS.register(new Hud());
         MinecraftForge.EVENT_BUS.register(new ChunkCulling());
+        MinecraftForge.EVENT_BUS.register(new SmartCulling());
 
         ClientCommandHandler.instance.registerCommand(new VynxCommand());
 

@@ -73,9 +73,13 @@ public class Hud {
             }
         }
         if (Settings.showCulled) {
-            lines.add("Cull: " + (!Settings.chunkCulling ? "disabled"
+            lines.add("Cull" + (Settings.cullMode == 1 ? " (Smart)" : "") + ": " + (!Settings.chunkCulling ? "disabled"
                     : (ChunkCulling.activeY0 == ChunkCulling.OFF ? "idle" : "Y<" + ChunkCulling.activeY0)));
             colors.add(Settings.chunkCulling && ChunkCulling.activeY0 != ChunkCulling.OFF ? 0xFF55FF9A : 0xFF8FA3CC);
+        }
+        if (Settings.showCulled && Settings.cullMode == 1) {
+            lines.add("Hidden: " + SmartCulling.lastHidden);
+            colors.add(0xFF8FA3CC);
         }
         if (Settings.showRenderInfo) {
             lines.add(mc.renderGlobal.getDebugInfoRenders());
